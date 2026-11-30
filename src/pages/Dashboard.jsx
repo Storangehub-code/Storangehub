@@ -51,6 +51,7 @@ export default function Dashboard({ session }) {
     return () => window.removeEventListener('hashchange', fromHash)
   }, [])
 
+
   function go(id) {
     window.location.hash = '#/' + id
   }
@@ -107,6 +108,18 @@ export default function Dashboard({ session }) {
     ...(isMaster ? [{ id: 'master', label: 'Master Log' }] : [])
   ]
   const nav = allNav.filter(n => !n.adminOnly || role === 'global_admin')
+
+  // Log page views
+  useEffect(() => {
+    if (!session?.user || !page) return
+    const label = nav.find(n => n.id === page)?.label || page
+    supabase.from('activity_log').insert({
+      user_email: session.user.email,
+      action: 'page_view',
+      details: label,
+      user_id: session.user.id
+    }).then(() => {})
+  }, [page])
 
   if (!profile) return <div style={{ padding: 40 }}>Loading...</div>
 
