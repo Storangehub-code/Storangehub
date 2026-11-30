@@ -10,6 +10,7 @@ import ProviderDetail from './ProviderDetail'
 import Tests from './Tests'
 import Reps from './Reps'
 import RepPerformance from './RepPerformance'
+import MonthlyReport from './MonthlyReport'
 import Managers from './Managers'
 import Expenses from './Expenses'
 import Reports from './Reports'
@@ -32,6 +33,7 @@ export default function Dashboard({ session }) {
   const [selectedProvider, setSelectedProvider] = useState(null)
   const [selectedReps, setSelectedReps] = useState([])
   const [selectedRepForPerf, setSelectedRepForPerf] = useState(null)
+  const [showReport, setShowReport] = useState(false)
   const [reps, setReps] = useState([])
 
   useEffect(() => { loadProfile() }, [])
@@ -149,9 +151,11 @@ export default function Dashboard({ session }) {
         {page === 'providers' && !selectedProvider && <Providers providers={providers} clinics={clinics} tests={tests} onSelect={setSelectedProvider} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} selectedReps={selectedReps} reps={reps} role={role} />}
         {page === 'tests' && <Tests tests={tests} clinics={clinics} providers={providers} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} selectedReps={selectedReps} />}
         {page === 'reps' && !selectedRepForPerf && <Reps selected={selectedReps} setSelected={setSelectedReps} clinics={clinics} tests={tests} role={role} onSelectRep={setSelectedRepForPerf} />}
-        {page === 'reps' && selectedRepForPerf && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setSelectedRepForPerf(null)} />}
+        {page === 'reps' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setShowReport(false)} />}
+        {page === 'reps' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
         {page === 'managers' && !selectedRepForPerf && <Managers onSelectRep={setSelectedRepForPerf} />}
-        {page === 'managers' && selectedRepForPerf && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setSelectedRepForPerf(null)} />}
+        {page === 'managers' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setShowReport(false)} />}
+        {page === 'managers' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
         {page === 'expenses' && <Expenses expenses={expenses} clinics={clinics} providers={providers} onRefresh={loadData} role={role} session={session} />}
         {page === 'reports' && <Reports clinics={clinics} tests={tests} providers={providers} selectedReps={selectedReps} />}
         {page === 'followups' && <Followups clinics={clinics} session={session} />}

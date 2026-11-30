@@ -1,4 +1,4 @@
-export default function RepPerformance({ rep, clinics = [], tests = [], providers = [], onBack }) {
+export default function RepPerformance({ rep, clinics = [], tests = [], providers = [], onBack, onReport }) {
   const now = new Date()
   const repClinics = clinics.filter(c => c.rep_id === rep.id)
   const repClinicIds = new Set(repClinics.map(c => c.id))
@@ -49,6 +49,7 @@ export default function RepPerformance({ rep, clinics = [], tests = [], provider
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
         <button className="btn secondary" onClick={onBack}>← Back</button>
+        {onReport && <button className="btn" onClick={onReport}>View Report</button>}
         <h2 style={{ margin: 0 }}>{rep.full_name} — Performance</h2>
       </div>
       <div style={{ color: '#9ca3af', fontSize: 13, marginBottom: 16 }}>
