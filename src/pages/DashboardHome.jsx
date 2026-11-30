@@ -177,6 +177,12 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
               {recentTests.map(t => {
                 const fmt = (d) => {
                   if (!d) return '—'
+                  const s = String(d).split('T')[0]
+                  const parts = s.split('-')
+                  if (parts.length === 3) {
+                    const dt = new Date(+parts[0], +parts[1] - 1, +parts[2])
+                    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                  }
                   const dt = new Date(d)
                   if (isNaN(dt)) return d
                   return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
