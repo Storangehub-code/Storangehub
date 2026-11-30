@@ -10,7 +10,7 @@ function formatName(name) {
   return 'Unknown'
 }
 
-export default function Providers({ providers = [], clinics = [], tests = [], onSelect, onSelectClinic, selectedReps = [] }) {
+export default function Providers({ providers = [], clinics = [], tests = [], onSelect, onSelectClinic, selectedReps = [], reps = [], role }) {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('tests')
 
@@ -25,6 +25,13 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
 
   filtered.sort((a, b) => {
     if (sort === 'name') return (a.name || '').localeCompare(b.name || '')
+    if (sort === 'rep' && role !== 'rep') {
+      const ca = clinics.find(c => c.id === a.clinic_id)
+      const cb = clinics.find(c => c.id === b.clinic_id)
+      const ra = reps.find(r => r.id === ca?.rep_id)?.full_name || 'zzz'
+      const rb = reps.find(r => r.id === cb?.rep_id)?.full_name || 'zzz'
+      return ra.localeCompare(rb)
+    }
     if (sort === 'tests') {
       const aCount = tests.filter(t => t.provider_id === a.id).length
       const bCount = tests.filter(t => t.provider_id === b.id).length
@@ -45,6 +52,7 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
         <select value={sort} onChange={e => setSort(e.target.value)}>
           <option value="name">Sort by Name</option>
           <option value="tests">Sort by Tests</option>
+          {role !== 'rep' && <option value="rep">Sort by Rep</option>}
         </select>
       </div>
       <div className="card">
@@ -53,6 +61,7 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
             <tr>
               <th>Provider</th>
               <th>Clinic</th>
+              {role !== 'rep' && <th>Rep</th>}
               <th>NPI</th>
               <th>Tests</th>
             </tr>
@@ -69,6 +78,7 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
                   >
                     {clinic?.name || p.clinics?.name || '—'}
                   </td>
+                  {role !== 'rep' && <td onClick={() => onSelect && onSelect(p)}>{reps.find(r => r.id === clinic?.rep_id)?.full_name || '—'}</td>}
                   <td onClick={() => onSelect && onSelect(p)}>{p.npi || '—'}</td>
                   <td onClick={() => onSelect && onSelect(p)}>{tests.filter(t => t.provider_id === p.id).length}</td>
                 </tr>

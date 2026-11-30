@@ -21,6 +21,13 @@ export default function Accounts({ clinics = [], tests = [], onSelect, selectedR
   }
   if (sort === 'az') filtered.sort((a, b) => (a.name || '').localeCompare(b.name || ''))
   if (sort === 'za') filtered.sort((a, b) => (b.name || '').localeCompare(a.name || ''))
+  if (sort === 'rep' && role !== 'rep') {
+    filtered.sort((a, b) => {
+      const ra = reps.find(r => r.id === a.rep_id)?.full_name || 'zzz'
+      const rb = reps.find(r => r.id === b.rep_id)?.full_name || 'zzz'
+      return ra.localeCompare(rb)
+    })
+  }
   if (sort === 'tests') {
     filtered.sort((a, b) => {
       const aCount = tests.filter(t => t.clinic_id === a.id).length
@@ -86,6 +93,7 @@ export default function Accounts({ clinics = [], tests = [], onSelect, selectedR
           <option value="az">A-Z</option>
           <option value="za">Z-A</option>
           <option value="tests">Most Tests</option>
+          {role !== 'rep' && <option value="rep">By Rep</option>}
         </select>
       </div>
 
