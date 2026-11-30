@@ -13,12 +13,12 @@ function formatName(name) {
   return name
 }
 
-export default function DashboardHome({ clinics = [], providers = [], tests = [], selectedReps = [], reps = [], onSelectClinic, onSelectProvider, setPage }) {
+export default function DashboardHome({ clinics = [], providers = [], tests = [], selectedReps = [], reps = [], onSelectClinic, onSelectProvider, setPage, clinicReps = [] }) {
   const [dateRange, setDateRange] = useState({ start: null, end: null })
   const [testPage, setTestPage] = useState(0)
   const [attentionPage, setAttentionPage] = useState(0)
 
-  const filteredClinics = selectedReps?.length > 0 ? clinics.filter(c => selectedReps.includes(c.rep_id)) : clinics
+  const filteredClinics = selectedReps?.length > 0 ? clinics.filter(c => selectedReps.includes(c.rep_id) || clinicReps.some(cr => cr.clinic_id === c.id && selectedReps.includes(cr.rep_id))) : clinics
   const filteredProviders = selectedReps?.length > 0 ? providers.filter(p => filteredClinics.some(c => c.id === p.clinic_id)) : providers
   const filteredTests = selectedReps?.length > 0 ? tests.filter(t => filteredClinics.some(c => c.id === t.clinic_id)) : tests
 

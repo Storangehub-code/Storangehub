@@ -9,10 +9,10 @@ function formatName(name) {
   return parts[0] || raw
 }
 
-export default function MonthlyReport({ rep, clinics = [], tests = [], providers = [], onBack }) {
+export default function MonthlyReport({ rep, clinics = [], tests = [], providers = [], onBack, clinicReps = [] }) {
   const now = new Date()
   const monthName = now.toLocaleString('default', { month: 'long', year: 'numeric' })
-  const repClinics = clinics.filter(c => c.rep_id === rep.id)
+  const repClinics = clinics.filter(c => c.rep_id === rep.id || clinicReps.some(cr => cr.clinic_id === c.id && cr.rep_id === rep.id))
   const repClinicIds = new Set(repClinics.map(c => c.id))
   const repTests = tests.filter(t => repClinicIds.has(t.clinic_id))
   const repProviders = providers.filter(p => repClinicIds.has(p.clinic_id))

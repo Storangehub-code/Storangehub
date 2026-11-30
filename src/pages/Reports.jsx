@@ -19,7 +19,7 @@ function downloadCSV(data, filename) {
   URL.revokeObjectURL(url)
 }
 
-export default function Reports({ clinics = [], tests = [], providers = [], selectedReps = [] }) {
+export default function Reports({ clinics = [], tests = [], providers = [], selectedReps = [], clinicReps = [] }) {
   const [report, setReport] = useState('volume')
   const [activeAccountsPage, setActiveAccountsPage] = useState(0)
   const [activeProvidersPage, setActiveProvidersPage] = useState(0)
@@ -32,7 +32,7 @@ export default function Reports({ clinics = [], tests = [], providers = [], sele
   let filteredProviders = providers
 
   if (selectedReps.length > 0) {
-    filteredClinics = clinics.filter(c => selectedReps.includes(c.rep_id))
+    filteredClinics = clinics.filter(c => selectedReps.includes(c.rep_id) || clinicReps.some(cr => cr.clinic_id === c.id && selectedReps.includes(cr.rep_id)))
     const clinicIds = filteredClinics.map(c => c.id)
     filteredTests = tests.filter(t => clinicIds.includes(t.clinic_id))
     filteredProviders = providers.filter(p => clinicIds.includes(p.clinic_id))

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export default function Accounts({ clinics = [], tests = [], onSelect, selectedReps = [], reps = [], role, onAddProspect }) {
+export default function Accounts({ clinics = [], tests = [], onSelect, selectedReps = [], reps = [], role, onAddProspect, clinicReps = [] }) {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('az')
   const [showAdd, setShowAdd] = useState(false)
@@ -11,7 +11,7 @@ export default function Accounts({ clinics = [], tests = [], onSelect, selectedR
 
   let filtered = clinics.filter(c => !c.is_prospect)
   if (selectedReps.length > 0) {
-    filtered = filtered.filter(c => selectedReps.includes(c.rep_id))
+    filtered = filtered.filter(c => selectedReps.includes(c.rep_id) || clinicReps.some(cr => cr.clinic_id === c.id && selectedReps.includes(cr.rep_id)))
   }
   if (search) {
     filtered = filtered.filter(c => 
@@ -119,9 +119,9 @@ export default function Accounts({ clinics = [], tests = [], onSelect, selectedR
               </div>
               <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 4 }}>{c.address || '—'}, {c.city || ''}, {c.state || ''} {c.zip || ''}</div>
               <div style={{ fontSize: 12, color: '#6b7280' }}>{c.phone || '—'}</div>
-              {role !== 'rep' && c.rep_id && (
+              {role !== 'rep' && (
                 <div style={{ fontSize: 11, color: '#64748b', marginTop: 6 }}>
-                  {reps.find(r => r.id === c.rep_id)?.full_name || ''}
+                  {[reps.find(r => r.id === c.rep_id)?.full_name, ...clinicReps.filter(cr => cr.clinic_id === c.id).map(cr => reps.find(r => r.id === cr.rep_id)?.full_name)].filter(Boolean).join(', ')}
                 </div>
               )}
             </div>

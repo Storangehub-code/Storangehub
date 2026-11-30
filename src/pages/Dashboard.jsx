@@ -35,6 +35,7 @@ export default function Dashboard({ session }) {
   const [selectedRepForPerf, setSelectedRepForPerf] = useState(null)
   const [showReport, setShowReport] = useState(false)
   const [reps, setReps] = useState([])
+  const [clinicReps, setClinicReps] = useState([])
 
   useEffect(() => { loadProfile() }, [])
   useEffect(() => { if (profile) loadData() }, [profile])
@@ -60,16 +61,18 @@ export default function Dashboard({ session }) {
   }
 
   async function loadData() {
-    const [c, p, e, testData] = await Promise.all([
+    const [c, p, e, testData, cr] = await Promise.all([
       supabase.from('clinics').select('*').order('name'),
       supabase.from('providers').select('*, clinics(name)').order('name'),
       supabase.from('expenses').select('*').order('created_at', { ascending: false }),
-      supabase.from('tests').select('*').order('collected_at', { ascending: false }).limit(10000)
+      supabase.from('tests').select('*').order('collected_at', { ascending: false }).limit(10000),
+      supabase.from('clinic_reps').select('*')
     ])
     setClinics(c.data || [])
     setProviders(p.data || [])
     setExpenses(e.data || [])
     setTests(testData.data || [])
+    setClinicReps(cr.data || [])
     const { data: allProfiles } = await supabase.from('profiles').select('*')
     const repsData = (allProfiles || []).filter(r => r.role === 'rep')
     setReps(repsData)
@@ -141,23 +144,23 @@ export default function Dashboard({ session }) {
           </div>
         </div>
 
-        {page === 'dashboard' && <DashboardHome clinics={clinics} providers={providers} tests={tests} selectedReps={selectedReps} reps={reps} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} setPage={go} />}
+        {page === 'dashboard' && <DashboardHome clinics={clinics} providers={providers} tests={tests} selectedReps={selectedReps} reps={reps} clinicReps={clinicReps} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} setPage={go} />}
         {page === 'approve' && role === 'global_admin' && <ApproveAccounts clinics={clinics} reps={reps} onRefresh={loadData} />}
         {page === 'prospects' && !selectedClinic && <Prospects clinics={clinics} onRefresh={loadData} onSelect={setSelectedClinic} selectedReps={selectedReps} reps={reps} currentUser={session.user} />}
-        {page === 'prospects' && selectedClinic && <ClinicDetail clinic={selectedClinic} providers={providers} tests={tests} onBack={() => setSelectedClinic(null)} onRefresh={loadData} onSelectProvider={setSelectedProvider} />}
-        {page === 'accounts' && !selectedClinic && <Accounts clinics={clinics} tests={tests} onSelect={setSelectedClinic} selectedReps={selectedReps} reps={reps} role={role} onAddProspect={() => go('prospects')} />}
-        {page === 'accounts' && selectedClinic && !selectedProvider && <ClinicDetail clinic={selectedClinic} providers={providers} tests={tests} onBack={() => setSelectedClinic(null)} onRefresh={loadData} onSelectProvider={setSelectedProvider} />}
+        {page === 'prospects' && selectedClinic && <ClinicDetail clinic={selectedClinic} providers={providers} tests={tests} onBack={() => setSelectedClinic(null)} onRefresh={loadData} onSelectProvider={setSelectedProvider} clinicReps={clinicReps} reps={reps} role={role} />}
+        {page === 'accounts' && !selectedClinic && <Accounts clinics={clinics} tests={tests} onSelect={setSelectedClinic} selectedReps={selectedReps} reps={reps} role={role} clinicReps={clinicReps} onAddProspect={() => go('prospects')} />}
+        {page === 'accounts' && selectedClinic && !selectedProvider && <ClinicDetail clinic={selectedClinic} providers={providers} tests={tests} onBack={() => setSelectedClinic(null)} onRefresh={loadData} onSelectProvider={setSelectedProvider} clinicReps={clinicReps} reps={reps} role={role} />}
         {selectedProvider && page === 'providers' && <ProviderDetail provider={selectedProvider} tests={tests} clinics={clinics} onBack={() => setSelectedProvider(null)} onSelectClinic={(c) => { setSelectedProvider(null); setSelectedClinic(c); go('accounts') }} />}
-        {page === 'providers' && !selectedProvider && <Providers providers={providers} clinics={clinics} tests={tests} onSelect={setSelectedProvider} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} selectedReps={selectedReps} reps={reps} role={role} />}
-        {page === 'tests' && <Tests tests={tests} clinics={clinics} providers={providers} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} selectedReps={selectedReps} />}
+        {page === 'providers' && !selectedProvider && <Providers providers={providers} clinics={clinics} tests={tests} onSelect={setSelectedProvider} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} selectedReps={selectedReps} reps={reps} role={role} clinicReps={clinicReps} />}
+        {page === 'tests' && <Tests tests={tests} clinics={clinics} providers={providers} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} selectedReps={selectedReps} clinicReps={clinicReps} />}
         {page === 'reps' && !selectedRepForPerf && <Reps selected={selectedReps} setSelected={setSelectedReps} clinics={clinics} tests={tests} role={role} onSelectRep={setSelectedRepForPerf} />}
-        {page === 'reps' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setShowReport(false)} />}
-        {page === 'reps' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
+        {page === 'reps' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} clinicReps={clinicReps} onBack={() => setShowReport(false)} />}
+        {page === 'reps' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} clinicReps={clinicReps} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
         {page === 'managers' && !selectedRepForPerf && <Managers onSelectRep={setSelectedRepForPerf} />}
-        {page === 'managers' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => setShowReport(false)} />}
-        {page === 'managers' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
+        {page === 'managers' && selectedRepForPerf && showReport && <MonthlyReport rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} clinicReps={clinicReps} onBack={() => setShowReport(false)} />}
+        {page === 'managers' && selectedRepForPerf && !showReport && <RepPerformance rep={selectedRepForPerf} clinics={clinics} tests={tests} providers={providers} clinicReps={clinicReps} onBack={() => { setSelectedRepForPerf(null); setShowReport(false) }} onReport={() => setShowReport(true)} />}
         {page === 'expenses' && <Expenses expenses={expenses} clinics={clinics} providers={providers} onRefresh={loadData} role={role} session={session} />}
-        {page === 'reports' && <Reports clinics={clinics} tests={tests} providers={providers} selectedReps={selectedReps} />}
+        {page === 'reports' && <Reports clinics={clinics} tests={tests} providers={providers} selectedReps={selectedReps} clinicReps={clinicReps} />}
         {page === 'followups' && <Followups clinics={clinics} session={session} />}
         {page === 'training' && <Training role={role} />}
         {page === 'users' && role === 'global_admin' && <Users />}

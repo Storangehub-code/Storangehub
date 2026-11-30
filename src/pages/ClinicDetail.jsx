@@ -324,6 +324,43 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
               <p><strong>Phone:</strong> {clinic.phone || '—'}</p>
             </div>
           </div>
+
+          {role === 'global_admin' && (
+            <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #1f2937' }}>
+              <strong>Shared Access</strong>
+              <div style={{ marginTop: 8 }}>
+                {clinicReps.filter(cr => cr.clinic_id === clinic.id).map(cr => {
+                  const r = reps.find(x => x.id === cr.rep_id)
+                  return (
+                    <div key={cr.id} style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+                      <span>{r?.full_name || cr.rep_id}</span>
+                      <button className="btn secondary" style={{ fontSize: 11, padding: '2px 8px' }} onClick={async () => {
+                        await supabase.from('clinic_reps').delete().eq('id', cr.id)
+                        onRefresh && onRefresh()
+                      }}>Remove</button>
+                    </div>
+                  )
+                })}
+                {!clinicReps.filter(cr => cr.clinic_id === clinic.id).length && <div style={{ color: '#6b7280', fontSize: 13 }}>No shared access</div>}
+                <div style={{ marginTop: 8, display: 'flex', gap: 8 }}>
+                  <select id="share-rep" style={{ flex: 1 }}>
+                    <option value="">Add shared access...</option>
+                    {reps.filter(r => r.id !== clinic.rep_id && !clinicReps.some(cr => cr.clinic_id === clinic.id && cr.rep_id === r.id)).map(r => (
+                      <option key={r.id} value={r.id}>{r.full_name}</option>
+                    ))}
+                  </select>
+                  <button className="btn" onClick={async () => {
+                    const sel = document.getElementById('share-rep')
+                    if (!sel.value) return
+                    await supabase.from('clinic_reps').insert({ clinic_id: clinic.id, rep_id: sel.value })
+                    sel.value = ''
+                    onRefresh && onRefresh()
+                  }}>Add</button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {clinic.office_contact && (
             <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #1f2937' }}>
               <strong>Office Contact:</strong> {clinic.office_contact}

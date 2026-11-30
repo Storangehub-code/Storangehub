@@ -1,6 +1,6 @@
-export default function RepPerformance({ rep, clinics = [], tests = [], providers = [], onBack, onReport }) {
+export default function RepPerformance({ rep, clinics = [], tests = [], providers = [], onBack, onReport, clinicReps = [] }) {
   const now = new Date()
-  const repClinics = clinics.filter(c => c.rep_id === rep.id)
+  const repClinics = clinics.filter(c => c.rep_id === rep.id || clinicReps.some(cr => cr.clinic_id === c.id && cr.rep_id === rep.id))
   const repClinicIds = new Set(repClinics.map(c => c.id))
   const repTests = tests.filter(t => repClinicIds.has(t.clinic_id))
 

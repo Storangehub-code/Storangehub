@@ -14,14 +14,14 @@ function formatName(name) {
   return name
 }
 
-export default function Tests({ tests = [], clinics = [], providers = [], onSelectClinic, onSelectProvider, selectedReps = [] }) {
+export default function Tests({ tests = [], clinics = [], providers = [], onSelectClinic, onSelectProvider, selectedReps = [], clinicReps = [] }) {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const perPage = 25
 
   let filtered = tests
   if (selectedReps.length > 0) {
-    const clinicIds = clinics.filter(c => selectedReps.includes(c.rep_id)).map(c => c.id)
+    const clinicIds = clinics.filter(c => selectedReps.includes(c.rep_id) || clinicReps.some(cr => cr.clinic_id === c.id && selectedReps.includes(cr.rep_id))).map(c => c.id)
     filtered = filtered.filter(t => clinicIds.includes(t.clinic_id))
   }
   if (search) {

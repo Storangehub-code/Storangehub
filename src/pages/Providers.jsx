@@ -10,13 +10,13 @@ function formatName(name) {
   return 'Unknown'
 }
 
-export default function Providers({ providers = [], clinics = [], tests = [], onSelect, onSelectClinic, selectedReps = [], reps = [], role }) {
+export default function Providers({ providers = [], clinics = [], tests = [], onSelect, onSelectClinic, selectedReps = [], reps = [], role, clinicReps = [] }) {
   const [search, setSearch] = useState('')
   const [sort, setSort] = useState('tests')
 
   let filtered = providers
   if (selectedReps.length > 0) {
-    const clinicIds = clinics.filter(c => selectedReps.includes(c.rep_id)).map(c => c.id)
+    const clinicIds = clinics.filter(c => selectedReps.includes(c.rep_id) || clinicReps.some(cr => cr.clinic_id === c.id && selectedReps.includes(cr.rep_id))).map(c => c.id)
     filtered = filtered.filter(p => clinicIds.includes(p.clinic_id))
   }
   if (search) {
