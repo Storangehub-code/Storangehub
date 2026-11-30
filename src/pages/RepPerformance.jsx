@@ -1,4 +1,4 @@
-export default function RepPerformance({ rep, clinics = [], tests = [], onBack }) {
+export default function RepPerformance({ rep, clinics = [], tests = [], providers = [], onBack }) {
   const now = new Date()
   const repClinics = clinics.filter(c => c.rep_id === rep.id)
   const repClinicIds = new Set(repClinics.map(c => c.id))
@@ -33,6 +33,14 @@ export default function RepPerformance({ rep, clinics = [], tests = [], onBack }
   const dayOfMonth = now.getDate()
   const predicted = dayOfMonth > 0 ? Math.round(soFar / dayOfMonth * daysInMonth) : soFar
   const remaining = daysInMonth - dayOfMonth
+
+
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+  const activeAccounts = repClinics.filter(c => tests.some(t => t.clinic_id === c.id && (t.collected_at || t.collected || '') >= thirtyDaysAgo))
+  const inactiveAccounts = repClinics.filter(c => !activeAccounts.includes(c))
+  const repProviders = providers.filter(p => repClinicIds.has(p.clinic_id))
+  const activeProviders = repProviders.filter(p => tests.some(t => t.provider_id === p.id && (t.collected_at || t.collected || '') >= thirtyDaysAgo))
+  const inactiveProviders = repProviders.filter(p => !activeProviders.includes(p))
 
   const maxW = Math.max(...weeks.map(w => w.count), 1)
   const maxM = Math.max(...months.map(m => m.count), 1)
@@ -93,6 +101,48 @@ export default function RepPerformance({ rep, clinics = [], tests = [], onBack }
             <div style={{ color: '#9ca3af', fontSize: 14 }}>samples</div>
             <div style={{ marginTop: 12, color: '#d1d5db', fontSize: 13 }}>
               Based on {soFar} so far this month,<br/>{remaining} days remaining
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Active / Inactive lists */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 16 }}>
+        <div className="card">
+          <h3 style={{ marginBottom: 8 }}>Accounts</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 12, color: '#14b8a6', marginBottom: 6 }}>Active ({activeAccounts.length})</div>
+              {activeAccounts.map(c => (
+                <div key={c.id} style={{ fontSize: 13, padding: '4px 0', borderBottom: '1px solid #1f2937' }}>{c.name}</div>
+              ))}
+              {!activeAccounts.length && <div style={{ color: '#6b7280', fontSize: 13 }}>None</div>}
+            </div>
+            <div>
+              <div style={{ fontSize: 12, color: '#f87171', marginBottom: 6 }}>Inactive ({inactiveAccounts.length})</div>
+              {inactiveAccounts.map(c => (
+                <div key={c.id} style={{ fontSize: 13, padding: '4px 0', borderBottom: '1px solid #1f2937' }}>{c.name}</div>
+              ))}
+              {!inactiveAccounts.length && <div style={{ color: '#6b7280', fontSize: 13 }}>None</div>}
+            </div>
+          </div>
+        </div>
+        <div className="card">
+          <h3 style={{ marginBottom: 8 }}>Providers</h3>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 12, color: '#14b8a6', marginBottom: 6 }}>Active ({activeProviders.length})</div>
+              {activeProviders.map(p => (
+                <div key={p.id} style={{ fontSize: 13, padding: '4px 0', borderBottom: '1px solid #1f2937' }}>{p.name || (p.last_name + ', ' + p.first_name)}</div>
+              ))}
+              {!activeProviders.length && <div style={{ color: '#6b7280', fontSize: 13 }}>None</div>}
+            </div>
+            <div>
+              <div style={{ fontSize: 12, color: '#f87171', marginBottom: 6 }}>Inactive ({inactiveProviders.length})</div>
+              {inactiveProviders.map(p => (
+                <div key={p.id} style={{ fontSize: 13, padding: '4px 0', borderBottom: '1px solid #1f2937' }}>{p.name || (p.last_name + ', ' + p.first_name)}</div>
+              ))}
+              {!inactiveProviders.length && <div style={{ color: '#6b7280', fontSize: 13 }}>None</div>}
             </div>
           </div>
         </div>
