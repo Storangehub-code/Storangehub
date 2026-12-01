@@ -43,7 +43,7 @@ export default function Reports({ clinics = [], tests = [], providers = [], sele
   const monthlyCounts = {}
   months.forEach(m => { monthlyCounts[m] = 0 })
   filteredTests.forEach(t => {
-    const d = t.collected_at || t.collected
+    const d = t.received_at || t.received || t.collected_at || t.collected
     if (d) {
       const month = d.substring(5, 7)
       const monthName = Object.entries(monthMap).find(([k, v]) => v === month)?.[0]
@@ -65,7 +65,7 @@ export default function Reports({ clinics = [], tests = [], providers = [], sele
   const clinicLastTest = {}
   const providerLastTest = {}
   filteredTests.forEach(t => {
-    const d = t.collected_at || t.collected
+    const d = t.received_at || t.received || t.collected_at || t.collected
     if (!d) return
     if (t.clinic_id && (!clinicLastTest[t.clinic_id] || d > clinicLastTest[t.clinic_id])) {
       clinicLastTest[t.clinic_id] = d

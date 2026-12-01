@@ -28,7 +28,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   const endDate = (dateRange.end || latestDate).split('T')[0]
 
   const dateFilteredTests = filteredTests.filter(t => {
-    const d = t.collected_at || t.collected
+    const d = t.received_at || t.received || t.collected_at || t.collected
     if (!d) return true
     return d >= startDate && d <= endDate
   })
@@ -49,7 +49,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   const monthlyCounts = {}
   months.forEach(m => { monthlyCounts[m] = 0 })
   filteredTests.forEach(t => {
-    const d = t.collected_at || t.collected
+    const d = t.received_at || t.received || t.collected_at || t.collected
     if (d) {
       const month = d.substring(5, 7)
       const monthName = Object.entries(monthMap).find(([k, v]) => v === month)?.[0]
@@ -256,7 +256,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
           <h3 style={{ marginBottom: 12 }}>Rep Performance</h3>
           {(() => {
             const monthTests = tests.filter(t => {
-              const d = (t.collected_at || t.collected || '').slice(0, 10)
+              const d = (t.received_at || t.received || t.collected_at || t.collected || '').slice(0, 10)
               if (!d) return false
               return d >= startDate && d <= endDate
             })

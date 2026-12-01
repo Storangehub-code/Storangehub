@@ -17,7 +17,7 @@ export default function MonthlyReport({ rep, clinics = [], tests = [], providers
   const repTests = tests.filter(t => repClinicIds.has(t.clinic_id))
   const repProviders = providers.filter(p => repClinicIds.has(p.clinic_id))
 
-  const getDate = t => t.collected_at || t.collected || t.received_at || t.received || ''
+  const getDate = t => t.received_at || t.received || t.collected_at || t.collected || ''
   const dated = repTests.filter(t => getDate(t)).map(t => ({ ...t, d: new Date(getDate(t).split('T')[0]) }))
 
   const months = []
@@ -47,9 +47,9 @@ export default function MonthlyReport({ rep, clinics = [], tests = [], providers
   const predicted = dayOfMonth > 0 ? Math.round(soFar / dayOfMonth * daysInMonth) : soFar
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-  const activeAccounts = repClinics.filter(c => tests.some(t => t.clinic_id === c.id && (t.collected_at || t.collected || '') >= thirtyDaysAgo))
+  const activeAccounts = repClinics.filter(c => tests.some(t => t.clinic_id === c.id && (t.received_at || t.received || t.collected_at || t.collected || '') >= thirtyDaysAgo))
   const inactiveAccounts = repClinics.filter(c => !activeAccounts.includes(c))
-  const activeProviders = repProviders.filter(p => tests.some(t => t.provider_id === p.id && (t.collected_at || t.collected || '') >= thirtyDaysAgo))
+  const activeProviders = repProviders.filter(p => tests.some(t => t.provider_id === p.id && (t.received_at || t.received || t.collected_at || t.collected || '') >= thirtyDaysAgo))
   const inactiveProviders = repProviders.filter(p => !activeProviders.includes(p))
 
   const maxM = Math.max(...months.map(m => m.count), 1)
