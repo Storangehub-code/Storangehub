@@ -34,14 +34,14 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
     )
   }
 
-  const dates = filtered.map(t => t.collected_at || t.collected).filter(Boolean).sort()
+  const dates = filtered.map(t => t.received_at || t.received).filter(Boolean).sort()
   const earliestDate = '2026-01-01'
   const latestDate = dates[dates.length - 1]?.split('T')[0] || new Date().toISOString().split('T')[0]
   const startDate = (dateRange.start || earliestDate).split('T')[0]
   const endDate = (dateRange.end || latestDate).split('T')[0]
 
   filtered = filtered.filter(t => {
-    const d = (t.collected_at || t.collected || '').split('T')[0]
+    const d = (t.received_at || t.received || '').split('T')[0]
     if (!d) return false
     return d >= startDate && d <= endDate
   })
@@ -112,10 +112,10 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
 
   return (
     <div>
-      <div style={{ marginBottom: 16, width: '40%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#9ca3af', marginBottom: 8 }}>
-          <span>{formatDate(startDate)}</span>
-          <span>{formatDate(endDate)}</span>
+      <div style={{ marginBottom: 16, width: '50%' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#9ca3af', marginBottom: 8, alignItems: 'center' }}>
+          <input type="date" value={startDate} min={earliestDate} max={endDate} onChange={e => { setDateRange({ ...dateRange, start: e.target.value }); setPage(0) }} style={{ background: '#1f2937', color: '#fff', border: '1px solid #374151', borderRadius: 4, padding: '4px 8px' }} />
+          <input type="date" value={endDate} min={startDate} max={latestDate} onChange={e => { setDateRange({ ...dateRange, end: e.target.value }); setPage(0) }} style={{ background: '#1f2937', color: '#fff', border: '1px solid #374151', borderRadius: 4, padding: '4px 8px' }} />
         </div>
         <div style={{ position: 'relative', height: 20 }}>
           <div style={{ position: 'absolute', top: 8, left: 0, right: 0, height: 4, background: '#374151', borderRadius: 2 }}></div>
