@@ -17,6 +17,8 @@ function formatName(name) {
 export default function Tests({ tests = [], clinics = [], providers = [], onSelectClinic, onSelectProvider, selectedReps = [], clinicReps = [] }) {
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
+  const [sortKey, setSortKey] = useState('collected')
+  const [sortDir, setSortDir] = useState('desc')
   const perPage = 25
 
   let filtered = tests
@@ -31,9 +33,67 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
     )
   }
 
-  const sorted = [...filtered].sort((a, b) => (b.collected_at || b.collected || '').localeCompare(a.collected_at || a.collected || ''))
+  const getVal = (t, key) => {
+    if (key === 'accession') return t.accession || ''
+    if (key === 'collected') return t.collected_at || t.collected || ''
+    if (key === 'received') return t.received_at || t.received || ''
+    if (key === 'released') return t.released || t.finalized_at || t.finalized || ''
+    if (key === 'test') return t.test_type || ''
+    if (key === 'clinic') return clinics.find(c => c.id === t.clinic_id)?.name || ''
+    if (key === 'provider') {
+      const prov = providers.find(p => p.id === t.provider_id)
+      if (prov?.name) return formatName(prov.name)
+      if (prov) return `${prov.last_name || ''}, ${prov.first_name || ''}`.replace(/^, |, $/g, '').trim()
+      return t.provider_name || ''
+    }
+    return ''
+  }
+
+  const sorted = [...filtered].sort((a, b) => {
+    const va = getVal(a, sortKey)
+    const vb = getVal(b, sortKey)
+    const cmp = va.localeCompare(vb)
+    return sortDir === 'asc' ? cmp : -cmp
+  })
   const paged = sorted.slice(page * perPage, (page + 1) * perPage)
   const totalPages = Math.ceil(filtered.length / perPage)
+
+  function toggleSort(key) {
+    if (sortKey === key) setSortDir(sortDir === 'asc' ? 'desc' : 'asc')
+    else { setSortKey(key); setSortDir('asc') }
+    setPage(0)
+  }
+
+  function exportExcel() {
+    const headers = ['Accession', 'Collected', 'Received', 'Released', 'Test', 'Clinic', 'Provider']
+    const rows = sorted.map(t => [
+      t.accession || '',
+      formatDate(t.collected_at || t.collected),
+      formatDate(t.received_at || t.received),
+      formatDate(t.released || t.finalized_at || t.finalized),
+      t.test_type || '',
+      clinics.find(c => c.id === t.clinic_id)?.name || '',
+      getVal(t, 'provider')
+    ])
+    const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'tests.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const cols = [
+    { key: 'accession', label: 'Accession' },
+    { key: 'collected', label: 'Collected' },
+    { key: 'received', label: 'Received' },
+    { key: 'released', label: 'Released' },
+    { key: 'test', label: 'Test' },
+    { key: 'clinic', label: 'Clinic' },
+    { key: 'provider', label: 'Provider' }
+  ]
 
   return (
     <div>
@@ -45,18 +105,17 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
           style={{ flex: 1, maxWidth: 300 }}
         />
         <span style={{ color: '#9ca3af', fontSize: 14 }}>{filtered.length} tests</span>
+        <button className="btn" onClick={exportExcel}>Export Excel</button>
       </div>
       <div className="card">
         <table>
           <thead>
             <tr>
-              <th>Accession</th>
-              <th>Collected</th>
-              <th>Received</th>
-              <th>Released</th>
-              <th>Test</th>
-              <th>Clinic</th>
-              <th>Provider</th>
+              {cols.map(c => (
+                <th key={c.key} onClick={() => toggleSort(c.key)} style={{ cursor: 'pointer', userSelect: 'none' }}>
+                  {c.label} {sortKey === c.key && (sortDir === 'asc' ? '↑' : '↓')}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -71,14 +130,7 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
                   {clinics.find(c => c.id === t.clinic_id)?.name || '—'}
                 </td>
                 <td style={{ color: '#14b8a6', cursor: 'pointer' }} onClick={() => onSelectProvider && providers.find(p => p.id === t.provider_id) && onSelectProvider(providers.find(p => p.id === t.provider_id))}>
-                  {(() => {
-                  const prov = providers.find(p => p.id === t.provider_id)
-                  if (prov) {
-                    if (prov.name) return formatName(prov.name)
-                    if (prov.last_name || prov.first_name) return `${prov.last_name || ''}, ${prov.first_name || ''}`.replace(/^, |, $/g, '').trim() || '—'
-                  }
-                  return t.provider_name ? formatName(t.provider_name) : '—'
-                })()}
+                  {getVal(t, 'provider') || '—'}
                 </td>
               </tr>
             ))}
