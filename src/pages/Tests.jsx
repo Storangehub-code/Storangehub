@@ -35,7 +35,7 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
   }
 
   const dates = filtered.map(t => t.collected_at || t.collected || t.received_at || t.received).filter(Boolean).sort()
-  const earliestDate = dates[0]?.split('T')[0] || '2026-01-01'
+  const earliestDate = '2026-01-01'
   const latestDate = dates[dates.length - 1]?.split('T')[0] || new Date().toISOString().split('T')[0]
   const startDate = (dateRange.start || earliestDate).split('T')[0]
   const endDate = (dateRange.end || latestDate).split('T')[0]
