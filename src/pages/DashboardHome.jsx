@@ -254,15 +254,30 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
         </div>
         <div className="card">
           <h3 style={{ marginBottom: 12 }}>Rep Performance</h3>
-          {reps.slice(0, 6).map(r => {
-            const count = filteredTests.filter(t => clinics.find(c => c.id === t.clinic_id)?.rep_id === r.id).length
-            return (
+          {(() => {
+            const monthTests = tests.filter(t => {
+              const d = (t.collected_at || t.collected || '').slice(0, 10)
+              if (!d) return false
+              return d >= startDate && d <= endDate
+            })
+            const scored = reps
+              .filter(r => r.role === 'rep')
+              .map(r => {
+                const count = monthTests.filter(t => {
+                  const c = clinics.find(c => c.id === t.clinic_id)
+                  if (!c) return false
+                  return c.rep_id === r.id || clinicReps.some(cr => cr.clinic_id === c.id && cr.rep_id === r.id)
+                }).length
+                return { r, count }
+              })
+              .sort((a, b) => b.count - a.count)
+            return scored.map(({ r, count }) => (
               <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #1f2937' }}>
                 <span style={{ fontSize: 13 }}>{r.full_name}</span>
                 <span style={{ fontSize: 13 }}>{count}</span>
               </div>
-            )
-          })}
+            ))
+          })()}
         </div>
       </div>
     </div>
