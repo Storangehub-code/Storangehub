@@ -375,15 +375,19 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
             <h3 style={{ margin: 0 }}>Providers ({clinicProviders.length})</h3>
             <button className="btn" onClick={() => setShowAddProvider(true)}>+ Add Provider</button>
           </div>
-          {clinicProviders.map(p => (
-            <div key={p.id} onClick={() => onSelectProvider && onSelectProvider(p)} style={{ padding: '12px 0', borderBottom: '1px solid #1f2937', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}>
-              <div>
-                <div style={{ color: '#14b8a6', fontWeight: 500 }}>{formatProviderName(p)}</div>
-                <div style={{ fontSize: 12, color: '#6b7280' }}>{p.title || ''} {p.npi ? `• NPI: ${p.npi}` : ''}</div>
+          {clinicProviders.map(p => {
+            const name = formatProviderName(p)
+            const isUnknown = name === 'Unknown'
+            return (
+              <div key={p.id} onClick={() => onSelectProvider && onSelectProvider(p)} style={{ padding: '12px 0', borderBottom: '1px solid #1f2937', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}>
+                <div>
+                  <div style={{ color: isUnknown ? '#f59e0b' : '#14b8a6', fontWeight: 500 }}>{name}{isUnknown && ' (click to edit)'}</div>
+                  <div style={{ fontSize: 12, color: '#6b7280' }}>{p.title || ''} {p.npi ? `• NPI: ${p.npi}` : ''}</div>
+                </div>
+                <div style={{ color: '#9ca3af', fontSize: 13 }}>{clinicTests.filter(t => t.provider_id === p.id).length} tests</div>
               </div>
-              <div style={{ color: '#9ca3af', fontSize: 13 }}>{clinicTests.filter(t => t.provider_id === p.id).length} tests</div>
-            </div>
-          ))}
+            )
+          })}
           {!clinicProviders.length && <p style={{ color: '#6b7280' }}>No providers</p>}
         </div>
       )}
