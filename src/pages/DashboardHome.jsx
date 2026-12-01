@@ -49,7 +49,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   const monthlyCounts = {}
   months.forEach(m => { monthlyCounts[m] = 0 })
   filteredTests.forEach(t => {
-    const d = t.received_at || t.received
+    const d = t.received_at || t.received || t.released || t.finalized_at || t.finalized
     if (d) {
       const month = d.substring(5, 7)
       const monthName = Object.entries(monthMap).find(([k, v]) => v === month)?.[0]

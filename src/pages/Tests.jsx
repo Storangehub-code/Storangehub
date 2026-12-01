@@ -34,14 +34,14 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
     )
   }
 
-  const dates = filtered.map(t => t.received_at || t.received).filter(Boolean).sort()
+  const dates = filtered.map(t => t.received_at || t.received || t.released || t.finalized_at || t.finalized).filter(Boolean).sort()
   const earliestDate = '2026-01-01'
   const latestDate = dates[dates.length - 1]?.split('T')[0] || new Date().toISOString().split('T')[0]
   const startDate = (dateRange.start || earliestDate).split('T')[0]
   const endDate = (dateRange.end || latestDate).split('T')[0]
 
   filtered = filtered.filter(t => {
-    const d = (t.received_at || t.received || '').split('T')[0]
+    const d = (t.received_at || t.received || t.released || t.finalized_at || t.finalized || '').split('T')[0]
     if (!d) return false
     return d >= startDate && d <= endDate
   })
