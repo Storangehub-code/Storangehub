@@ -19,6 +19,7 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
   const [page, setPage] = useState(0)
   const [sortKey, setSortKey] = useState('collected')
   const [sortDir, setSortDir] = useState('desc')
+  const [dateRange, setDateRange] = useState({ start: null, end: null })
   const perPage = 25
 
   let filtered = tests
@@ -32,6 +33,18 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
       (t.accession || '').toLowerCase().includes(search.toLowerCase())
     )
   }
+
+  const dates = filtered.map(t => t.collected_at || t.collected || t.received_at || t.received).filter(Boolean).sort()
+  const earliestDate = dates[0]?.split('T')[0] || '2026-01-01'
+  const latestDate = dates[dates.length - 1]?.split('T')[0] || new Date().toISOString().split('T')[0]
+  const startDate = (dateRange.start || earliestDate).split('T')[0]
+  const endDate = (dateRange.end || latestDate).split('T')[0]
+
+  filtered = filtered.filter(t => {
+    const d = (t.collected_at || t.collected || t.received_at || t.received || '').split('T')[0]
+    if (!d) return true
+    return d >= startDate && d <= endDate
+  })
 
   const getVal = (t, key) => {
     if (key === 'accession') return t.accession || ''
@@ -95,8 +108,23 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
     { key: 'provider', label: 'Provider' }
   ]
 
+  const range = new Date(latestDate) - new Date(earliestDate) || 1
+
   return (
     <div>
+      <div style={{ marginBottom: 16, width: '40%' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#9ca3af', marginBottom: 8 }}>
+          <span>{formatDate(startDate)}</span>
+          <span>{formatDate(endDate)}</span>
+        </div>
+        <div style={{ position: 'relative', height: 20 }}>
+          <div style={{ position: 'absolute', top: 8, left: 0, right: 0, height: 4, background: '#374151', borderRadius: 2 }}></div>
+          <div style={{ position: 'absolute', top: 8, left: `${((new Date(startDate) - new Date(earliestDate)) / range) * 100}%`, width: `${Math.max(0, ((new Date(endDate) - new Date(startDate)) / range) * 100)}%`, height: 4, background: '#14b8a6', borderRadius: 2 }}></div>
+          <div onMouseDown={(e) => { const track = e.currentTarget.parentElement; const rect = track.getBoundingClientRect(); const move = (ev) => { const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)); const d = new Date(new Date(earliestDate).getTime() + x * range).toISOString().split('T')[0]; if (d <= endDate) setDateRange({ ...dateRange, start: d }); }; move(e); const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); }; document.addEventListener('mousemove', move); document.addEventListener('mouseup', up); }} style={{ position: 'absolute', top: 0, left: `${((new Date(startDate) - new Date(earliestDate)) / range) * 100}%`, width: 16, height: 16, background: '#fff', border: '2px solid #14b8a6', borderRadius: '50%', cursor: 'pointer', transform: 'translateX(-50%)', zIndex: 2 }}></div>
+          <div onMouseDown={(e) => { const track = e.currentTarget.parentElement; const rect = track.getBoundingClientRect(); const move = (ev) => { const x = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)); const d = new Date(new Date(earliestDate).getTime() + x * range).toISOString().split('T')[0]; if (d >= startDate) setDateRange({ ...dateRange, end: d }); }; move(e); const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); }; document.addEventListener('mousemove', move); document.addEventListener('mouseup', up); }} style={{ position: 'absolute', top: 0, left: `${((new Date(endDate) - new Date(earliestDate)) / range) * 100}%`, width: 16, height: 16, background: '#fff', border: '2px solid #14b8a6', borderRadius: '50%', cursor: 'pointer', transform: 'translateX(-50%)', zIndex: 2 }}></div>
+        </div>
+      </div>
+
       <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center' }}>
         <input
           placeholder="Search tests..."
