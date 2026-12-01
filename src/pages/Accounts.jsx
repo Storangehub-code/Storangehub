@@ -76,6 +76,7 @@ export default function Accounts({ clinics = [], tests = [], onSelect, selectedR
   return (
     <div>
       <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+        <span style={{ color: '#9ca3af', fontSize: 13 }}>{filtered.length} accounts</span>
         <button className="btn" onClick={handleAddClick}>
           {isGlobal ? '+ Add Account' : '+ Add Prospect'}
         </button>

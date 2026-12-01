@@ -42,7 +42,8 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
 
   return (
     <div>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
+      <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center' }}>
+        <span style={{ color: '#9ca3af', fontSize: 13 }}>{filtered.length} providers</span>
         <input
           placeholder="Search providers..."
           value={search}

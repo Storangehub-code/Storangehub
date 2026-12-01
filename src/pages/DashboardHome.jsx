@@ -115,7 +115,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
       {/* KPI Grid */}
       <div className="kpi-grid">
         <div className="kpi"><div className="kpi-value">{totalTests}</div><div className="kpi-label">Tests</div><div className="kpi-change up">↑ Active tracking</div></div>
-        <div className="kpi"><div className="kpi-value">{activeAccounts}</div><div className="kpi-label">Active Accounts</div><div className="kpi-change up">{clinics.length} total</div></div>
+        <div className="kpi"><div className="kpi-value">{activeAccounts}</div><div className="kpi-label">Active Accounts</div><div className="kpi-change up">{filteredClinics.length} total</div></div>
         <div className="kpi"><div className="kpi-value">{filteredProviders.length}</div><div className="kpi-label">Providers</div></div>
         <div className="kpi"><div className="kpi-value" style={{ color: needAttention.length > 0 ? '#ef4444' : '#10b981' }}>{needAttention.length}</div><div className="kpi-label">Need Attention</div><div className="kpi-change down">No recent tests</div></div>
       </div>
