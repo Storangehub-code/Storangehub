@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 
-export default function Reps({ selected, setSelected, clinics = [], tests = [], role, onSelectRep }) {
+export default function Reps({ selected, setSelected, clinics = [], tests = [], role, onSelectRep, clinicReps = [] }) {
   const [reps, setReps] = useState([])
   const [managers, setManagers] = useState([])
   const [form, setForm] = useState({ first: '', last: '', phone: '', email: '', address: '', manager_id: '' })
@@ -62,9 +62,12 @@ export default function Reps({ selected, setSelected, clinics = [], tests = [], 
                   </span>
                 </td>
                 <td>{managers.find(m => m.id === r.manager_id)?.full_name || '—'}</td>
-                <td>{clinics.filter(c => c.rep_id === r.id).length}</td>
-                <td>{tests.filter(t => clinics.some(c => c.id === t.clinic_id && c.rep_id === r.id)).length}</td>
-                <td>{role === 'global_admin' && <button className="btn secondary btn-sm" onClick={() => startEdit(r)}>Edit</button>}</td>
+                <td>{clinics.filter(c => c.rep_id === r.id || clinicReps.some(cr => cr.clinic_id === c.id && cr.rep_id === r.id)).length}</td>
+                <td>{tests.filter(t => clinics.some(c => c.id === t.clinic_id && (c.rep_id === r.id || clinicReps.some(cr => cr.clinic_id === c.id && cr.rep_id === r.id)))).length}</td>
+                <td style={{ display: 'flex', gap: 6 }}>
+                  <button className="btn secondary btn-sm" onClick={() => onSelectRep && onSelectRep(r)}>Performance</button>
+                  {role === 'global_admin' && <button className="btn secondary btn-sm" onClick={() => startEdit(r)}>Edit</button>}
+                </td>
               </tr>
             ))}
           </tbody>
