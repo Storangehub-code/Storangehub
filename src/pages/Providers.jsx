@@ -70,9 +70,15 @@ export default function Providers({ providers = [], clinics = [], tests = [], on
           <tbody>
             {filtered.map(p => {
               const clinic = clinics.find(c => c.id === p.clinic_id)
+              let name = formatName(p.name)
+              const needsInfo = !p.npi
+              if (name === 'Unknown') {
+                const sample = tests.find(t => t.provider_id === p.id && t.provider_name)
+                if (sample) name = sample.provider_name
+              }
               return (
                 <tr key={p.id} style={{ cursor: 'pointer' }}>
-                  <td style={{ color: '#14b8a6' }} onClick={() => onSelect && onSelect(p)}>{formatName(p.name)}</td>
+                  <td style={{ color: needsInfo ? '#f59e0b' : '#14b8a6' }} onClick={() => onSelect && onSelect(p)}>{name}{needsInfo && ' (click to edit)'}</td>
                   <td 
                     style={{ color: '#14b8a6', cursor: 'pointer' }} 
                     onClick={(e) => { e.stopPropagation(); if (onSelectClinic && clinic) onSelectClinic(clinic) }}

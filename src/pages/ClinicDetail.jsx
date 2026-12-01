@@ -384,8 +384,8 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
             })
             return Array.from(seen.values()).map(({ p, ids }) => {
               let name = formatProviderName(p)
-              const isUnknown = name === 'Unknown'
-              if (isUnknown) {
+              const needsInfo = !p.npi
+              if (name === 'Unknown') {
                 const sample = clinicTests.find(t => ids.includes(t.provider_id) && t.provider_name)
                 if (sample) name = sample.provider_name
               }
@@ -393,7 +393,7 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
               return (
                 <div key={p.id} onClick={() => onSelectProvider && onSelectProvider(p)} style={{ padding: '12px 0', borderBottom: '1px solid #1f2937', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}>
                   <div>
-                    <div style={{ color: isUnknown ? '#f59e0b' : '#14b8a6', fontWeight: 500 }}>{name}{isUnknown && ' (click to edit)'}</div>
+                    <div style={{ color: needsInfo ? '#f59e0b' : '#14b8a6', fontWeight: 500 }}>{name}{needsInfo && ' (click to edit)'}</div>
                     <div style={{ fontSize: 12, color: '#6b7280' }}>{p.title || ''} {p.npi ? `• NPI: ${p.npi}` : ''}</div>
                   </div>
                   <div style={{ color: '#9ca3af', fontSize: 13 }}>{count} tests</div>
