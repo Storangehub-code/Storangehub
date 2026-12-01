@@ -383,8 +383,12 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
               else seen.get(key).ids.push(p.id)
             })
             return Array.from(seen.values()).map(({ p, ids }) => {
-              const name = formatProviderName(p)
+              let name = formatProviderName(p)
               const isUnknown = name === 'Unknown'
+              if (isUnknown) {
+                const sample = clinicTests.find(t => ids.includes(t.provider_id) && t.provider_name)
+                if (sample) name = sample.provider_name
+              }
               const count = clinicTests.filter(t => ids.includes(t.provider_id)).length
               return (
                 <div key={p.id} onClick={() => onSelectProvider && onSelectProvider(p)} style={{ padding: '12px 0', borderBottom: '1px solid #1f2937', cursor: 'pointer', display: 'flex', justifyContent: 'space-between' }}>
