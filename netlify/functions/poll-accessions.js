@@ -48,6 +48,10 @@ function normalizeName(raw) {
   return s.toLowerCase()
 }
 
+function clean(s) {
+  return (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim()
+}
+
 async function loadLookups() {
   const { data: clinics } = await supabase.from('clinics').select('id, name, clinic_code')
   const { data: providers } = await supabase.from('providers').select('id, first_name, last_name, title, npi')
@@ -58,14 +62,17 @@ async function loadLookups() {
   })
 
   const providerByName = {}
+  const clean = s => (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim()
   ;(providers || []).forEach(p => {
     const last = (p.last_name || '').trim()
     const first = (p.first_name || '').trim()
+    const name = (p.name || '').trim()
     if (last && first) {
-      providerByName[`${last}, ${first}`.toLowerCase()] = p
-      providerByName[`${first} ${last}`.toLowerCase()] = p
-      providerByName[`${last} ${first}`.toLowerCase()] = p
+      providerByName[clean(`${last} ${first}`)] = p
+      providerByName[clean(`${first} ${last}`)] = p
+      providerByName[clean(`${last} ${first.charAt(0)}`)] = p
     }
+    if (name) providerByName[clean(name)] = p
   })
 
   return { clinicByCode, providerByName }
@@ -159,7 +166,7 @@ export default async (req) => {
           }
           console.log(`Matched clinic: ${clinic.name} (${row.clinic_code})`)
 
-          const providerKey = normalizeName(row.provider_raw)
+          const providerKey = clean(normalizeName(row.provider_raw))
           let provider = providerByName[providerKey] || null
           if (provider) {
             console.log(`Matched provider: ${provider.last_name}, ${provider.first_name}`)
