@@ -28,8 +28,8 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   const endDate = (dateRange.end || latestDate).split('T')[0]
 
   const dateFilteredTests = filteredTests.filter(t => {
-    const d = (t.collected_at || t.collected || t.received_at || t.received || '').split('T')[0]
-    if (!d) return true
+    const d = (t.received_at || t.received || t.released || t.finalized_at || t.finalized || '').split('T')[0]
+    if (!d) return false
     return d >= startDate && d <= endDate
   })
 
