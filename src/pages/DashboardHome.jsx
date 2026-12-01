@@ -44,8 +44,8 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   const needAttention = filteredClinics.filter(c => !dateFilteredTests.some(t => t.clinic_id === c.id))
 
   // Monthly counts
-  const months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov']
-  const monthMap = { Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11' }
+  const months = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const monthMap = { Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' }
   const monthlyCounts = {}
   months.forEach(m => { monthlyCounts[m] = 0 })
   filteredTests.forEach(t => {
