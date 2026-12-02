@@ -61,9 +61,9 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   // Tests by panel
   const testCounts = {}
   dateFilteredTests.forEach(t => { testCounts[t.test_type || 'Unknown'] = (testCounts[t.test_type || 'Unknown'] || 0) + 1 })
-  const topTests = Object.entries(testCounts).sort((a, b) => b[1] - a[1]).slice(0, 5)
+  const topTests = Object.entries(testCounts).sort((a, b) => b[1] - a[1])
   const pieTotal = topTests.reduce((s, [, v]) => s + v, 0) || 1
-  const colors = ['#14b8a6', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6']
+  const colors = ['#14b8a6', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#f97316', '#a855f7', '#22c55e', '#e11d48', '#0ea5e9', '#d946ef', '#65a30d']
 
   // Top providers
   const providerCounts = {}
