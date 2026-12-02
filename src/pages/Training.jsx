@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
 
 const DEFAULT_FOLDERS = [
   { id: 'hospice', name: 'Hospice + PCR Testing' },
@@ -11,44 +12,7 @@ const DEFAULT_FOLDERS = [
   { id: 'synovi', name: 'ResponseDx SynoviFact' },
 ]
 
-function openDB() {
-  return new Promise((resolve, reject) => {
-    const req = indexedDB.open('rdx_training', 1)
-    req.onupgradeneeded = () => req.result.createObjectStore('docs', { keyPath: 'id' })
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
-  })
-}
-
-async function dbGetAll() {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('docs', 'readonly')
-    const req = tx.objectStore('docs').getAll()
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
-  })
-}
-
-async function dbPut(doc) {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('docs', 'readwrite')
-    tx.objectStore('docs').put(doc)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
-}
-
-async function dbDelete(id) {
-  const db = await openDB()
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction('docs', 'readwrite')
-    tx.objectStore('docs').delete(id)
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error)
-  })
-}
+const BUCKET = 'training'
 
 export default function Training({ role }) {
   const [folders, setFolders] = useState(() => {
@@ -63,9 +27,29 @@ export default function Training({ role }) {
   const [busy, setBusy] = useState(false)
 
   useEffect(() => { localStorage.setItem('rdx_folders', JSON.stringify(folders)) }, [folders])
-  useEffect(() => { dbGetAll().then(setDocs).catch(() => {}) }, [])
 
-  const canManage = role === 'manager' || role === 'global_admin'
+  const loadDocs = async () => {
+    const { data, error } = await supabase.storage.from(BUCKET).list('', { limit: 1000 })
+    if (error) { console.error(error); return }
+    const all = []
+    for (const item of data || []) {
+      if (item.id) {
+        // file at root
+        all.push({ name: item.name, folder: '', path: item.name, ...item })
+      } else {
+        // folder prefix
+        const { data: files } = await supabase.storage.from(BUCKET).list(item.name, { limit: 1000 })
+        for (const f of files || []) {
+          if (f.id) all.push({ name: f.name, folder: item.name, path: `${item.name}/${f.name}`, ...f })
+        }
+      }
+    }
+    setDocs(all)
+  }
+
+  useEffect(() => { loadDocs() }, [])
+
+  const canManage = role === 'global_admin'
 
   const addFolder = () => {
     if (!newFolderName.trim()) return
@@ -76,38 +60,41 @@ export default function Training({ role }) {
 
   const handleUpload = async () => {
     if (!upload.name || !upload.folder || !upload.file) return alert('Name, folder, and file required')
-    if (upload.file.size > 25 * 1024 * 1024) return alert('File is too large (max 25MB)')
     setBusy(true)
     try {
-      const data = await upload.file.arrayBuffer()
-      const doc = { id: Date.now().toString(), name: upload.name, folder: upload.folder, data, type: upload.file.type, filename: upload.file.name }
-      await dbPut(doc)
-      setDocs(await dbGetAll())
+      const folder = folders.find(f => f.id === upload.folder)
+      const folderName = (folder?.name || upload.folder).replace(/[^a-zA-Z0-9 _-]/g, '')
+      const safeName = upload.file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const path = `${folderName}/${Date.now()}_${safeName}`
+      const { error } = await supabase.storage.from(BUCKET).upload(path, upload.file, { upsert: false })
+      if (error) throw error
+      await loadDocs()
       setUpload({ name: '', folder: '', file: null })
       setShowUpload(false)
     } catch (err) {
       alert('Upload failed: ' + err.message)
-      setShowUpload(false)
     }
     setBusy(false)
   }
 
-  const removeDoc = async (id) => {
-    await dbDelete(id)
-    setDocs(await dbGetAll())
+  const removeDoc = async (path) => {
+    const { error } = await supabase.storage.from(BUCKET).remove([path])
+    if (error) return alert(error.message)
+    await loadDocs()
   }
 
-  const download = (doc) => {
-    const blob = new Blob([doc.data], { type: doc.type || 'application/octet-stream' })
-    const url = URL.createObjectURL(blob)
+  const download = async (doc) => {
+    const { data, error } = await supabase.storage.from(BUCKET).download(doc.path)
+    if (error) return alert(error.message)
+    const url = URL.createObjectURL(data)
     const a = document.createElement('a')
     a.href = url
-    a.download = doc.filename || doc.name
+    a.download = doc.name
     a.click()
     URL.revokeObjectURL(url)
   }
 
-  const folderDocs = openFolder ? docs.filter(d => d.folder === openFolder.id) : []
+  const folderDocs = openFolder ? docs.filter(d => d.folder === openFolder.name) : []
 
   if (openFolder) {
     return (
@@ -122,11 +109,11 @@ export default function Training({ role }) {
         <div className="card">
           {folderDocs.length === 0 && <p style={{ color: '#6b7280' }}>No documents in this folder yet.</p>}
           {folderDocs.map(d => (
-            <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #1f2937' }}>
+            <div key={d.path} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #1f2937' }}>
               <div style={{ color: '#14b8a6', fontWeight: 500 }}>{d.name}</div>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="btn secondary btn-sm" onClick={() => download(d)}>Download</button>
-                {canManage && <button className="btn secondary btn-sm" style={{ color: '#ef4444' }} onClick={() => removeDoc(d.id)}>Delete</button>}
+                {canManage && <button className="btn secondary btn-sm" style={{ color: '#ef4444' }} onClick={() => removeDoc(d.path)}>Delete</button>}
               </div>
             </div>
           ))}
@@ -170,7 +157,7 @@ export default function Training({ role }) {
             <span style={{ fontSize: 28 }}>📁</span>
             <div>
               <div style={{ fontWeight: 600 }}>{f.name}</div>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>{docs.filter(d => d.folder === f.id).length} docs</div>
+              <div style={{ fontSize: 12, color: '#6b7280' }}>{docs.filter(d => d.folder === f.name).length} docs</div>
             </div>
           </div>
         ))}
