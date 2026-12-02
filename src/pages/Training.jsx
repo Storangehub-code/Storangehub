@@ -30,15 +30,14 @@ export default function Training({ role }) {
 
   const loadDocs = async () => {
     const { data, error } = await supabase.storage.from(BUCKET).list('', { limit: 1000 })
-    if (error) { console.error(error); return }
+    if (error) { console.error('list root', error); return }
     const all = []
     for (const item of data || []) {
       if (item.id) {
-        // file at root
         all.push({ name: item.name, folder: '', path: item.name, ...item })
       } else {
-        // folder prefix
-        const { data: files } = await supabase.storage.from(BUCKET).list(item.name, { limit: 1000 })
+        const { data: files, error: fe } = await supabase.storage.from(BUCKET).list(item.name, { limit: 1000 })
+        if (fe) console.error('list folder', item.name, fe)
         for (const f of files || []) {
           if (f.id) all.push({ name: f.name, folder: item.name, path: `${item.name}/${f.name}`, ...f })
         }
@@ -63,11 +62,12 @@ export default function Training({ role }) {
     setBusy(true)
     try {
       const folder = folders.find(f => f.id === upload.folder)
-      const folderName = (folder?.name || upload.folder).replace(/[^a-zA-Z0-9 _-]/g, '')
+      const folderName = (folder?.name || 'misc').replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'misc'
       const safeName = upload.file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
       const path = `${folderName}/${Date.now()}_${safeName}`
       const { error } = await supabase.storage.from(BUCKET).upload(path, upload.file, { upsert: false })
       if (error) throw error
+      alert('Uploaded to ' + path)
       await loadDocs()
       setUpload({ name: '', folder: '', file: null })
       setShowUpload(false)
