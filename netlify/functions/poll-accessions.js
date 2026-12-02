@@ -140,7 +140,7 @@ export default async (req) => {
 
       const { clinicByCode, providerByName } = await loadLookups()
 
-      for (const uid of messages.slice(0, 20)) { // process up to 20 at a time
+      for (const uid of messages) { // process all recent messages
         const msg = await client.fetchOne(uid, { source: true, envelope: true })
         const source = msg.source.toString()
 
@@ -258,6 +258,7 @@ export default async (req) => {
   }
 
   console.log(`Done. Processed: ${processed}, Inserted: ${inserted}, Updated: ${updated}, Errors: ${errors.length}`)
+  if (errors.length) console.log("Skipped/errors sample:", errors.slice(0, 15))
   if (errors.length) console.log('Errors:', errors.slice(0, 10))
 
   return new Response(JSON.stringify({
