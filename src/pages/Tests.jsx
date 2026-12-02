@@ -114,6 +114,24 @@ export default function Tests({ tests = [], clinics = [], providers = [], onSele
     <div>
       <div style={{ marginBottom: 16, width: '50%' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#9ca3af', marginBottom: 8, alignItems: 'center' }}>
+          
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <button onClick={() => {
+          const now = new Date()
+          const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+          const end = now.toISOString().split('T')[0]
+          setDateRange({ start, end })
+        }} style={{ background: '#14b8a6', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>This Month</button>
+        <button onClick={() => {
+          const now = new Date()
+          const q = Math.floor(now.getMonth() / 3)
+          const start = new Date(now.getFullYear(), q * 3, 1).toISOString().split('T')[0]
+          const end = now.toISOString().split('T')[0]
+          setDateRange({ start, end })
+        }} style={{ background: '#0ea5e9', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>This Quarter</button>
+        <button onClick={() => setDateRange({ start: null, end: null })} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>Reset</button>
+      </div>
+
           <input type="date" value={startDate} min={earliestDate} max={endDate} onChange={e => { setDateRange({ ...dateRange, start: e.target.value }); setPage(0) }} style={{ background: '#1f2937', color: '#fff', border: '1px solid #374151', borderRadius: 4, padding: '4px 8px' }} />
           <input type="date" value={endDate} min={startDate} max={latestDate} onChange={e => { setDateRange({ ...dateRange, end: e.target.value }); setPage(0) }} style={{ background: '#1f2937', color: '#fff', border: '1px solid #374151', borderRadius: 4, padding: '4px 8px' }} />
         </div>

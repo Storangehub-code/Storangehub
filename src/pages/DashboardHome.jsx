@@ -92,6 +92,24 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
   return (
     <div>
       <p style={{ color: '#64748b', marginBottom: 12, fontSize: 14 }}>Data through {new Date().toLocaleDateString()}</p>
+
+      <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+        <button onClick={() => {
+          const now = new Date()
+          const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0]
+          const end = now.toISOString().split('T')[0]
+          setDateRange({ start, end })
+        }} style={{ background: '#14b8a6', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>This Month</button>
+        <button onClick={() => {
+          const now = new Date()
+          const q = Math.floor(now.getMonth() / 3)
+          const start = new Date(now.getFullYear(), q * 3, 1).toISOString().split('T')[0]
+          const end = now.toISOString().split('T')[0]
+          setDateRange({ start, end })
+        }} style={{ background: '#0ea5e9', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>This Quarter</button>
+        <button onClick={() => setDateRange({ start: null, end: null })} style={{ background: '#ef4444', color: '#fff', border: 'none', padding: '6px 14px', borderRadius: 6, cursor: 'pointer', fontSize: 14 }}>Reset</button>
+      </div>
+
       {selectedReps?.length > 0 && (
         <div className="card" style={{ marginBottom: 16, background: '#0d9488' }}>
           <p style={{ margin: 0 }}>Filtered to: {selectedReps.map(id => reps.find(r => r.id === id)?.full_name || 'Rep').join(', ')}</p>
