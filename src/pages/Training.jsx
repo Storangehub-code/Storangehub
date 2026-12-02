@@ -14,6 +14,10 @@ const DEFAULT_FOLDERS = [
 
 const BUCKET = 'training'
 
+function displayName(name) {
+  if (!name) return ''
+  return name.replace(/^\d+_/, '').replace(/_/g, ' ')
+}
 function folderKey(name) {
   return (name || 'misc').replace(/[^a-zA-Z0-9 _-]/g, '').replace(/\s+/g, ' ').trim() || 'misc'
 }
@@ -115,7 +119,7 @@ export default function Training({ role }) {
           {folderDocs.length === 0 && <p style={{ color: '#6b7280' }}>No documents in this folder yet.</p>}
           {folderDocs.map(d => (
             <div key={d.path} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 0', borderBottom: '1px solid #1f2937' }}>
-              <div style={{ color: '#14b8a6', fontWeight: 500 }}>{d.name}</div>
+              <div style={{ color: '#14b8a6', fontWeight: 500 }}>{displayName(d.name)}</div>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="btn secondary btn-sm" onClick={() => download(d)}>Download</button>
                 {canManage && <button className="btn secondary btn-sm" style={{ color: '#ef4444' }} onClick={() => removeDoc(d.path)}>Delete</button>}
