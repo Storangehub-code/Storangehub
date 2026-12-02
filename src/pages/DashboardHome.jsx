@@ -13,7 +13,7 @@ function formatName(name) {
   return name
 }
 
-export default function DashboardHome({ clinics = [], providers = [], tests = [], selectedReps = [], reps = [], onSelectClinic, onSelectProvider, setPage, clinicReps = [] }) {
+export default function DashboardHome({ clinics = [], providers = [], tests = [], selectedReps = [], setSelectedReps, reps = [], onSelectClinic, onSelectProvider, setPage, clinicReps = [] }) {
   const [dateRange, setDateRange] = useState({ start: null, end: null })
   const [testPage, setTestPage] = useState(0)
   const [attentionPage, setAttentionPage] = useState(0)
@@ -111,8 +111,16 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
       </div>
 
       {selectedReps?.length > 0 && (
-        <div className="card" style={{ marginBottom: 16, background: '#0d9488' }}>
-          <p style={{ margin: 0 }}>Filtered to: {selectedReps.map(id => reps.find(r => r.id === id)?.full_name || 'Rep').join(', ')}</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+          {selectedReps.map(id => {
+            const name = reps.find(r => r.id === id)?.full_name || 'Rep'
+            return (
+              <div key={id} style={{ background: '#ef4444', color: '#fff', padding: '6px 12px', borderRadius: 6, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
+                <span>{name}</span>
+                <span style={{ cursor: 'pointer', fontWeight: 700 }} onClick={() => setSelectedReps && setSelectedReps(selectedReps.filter(rid => rid !== id))}>×</span>
+              </div>
+            )
+          })}
         </div>
       )}
 

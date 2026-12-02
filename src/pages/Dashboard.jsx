@@ -157,7 +157,7 @@ export default function Dashboard({ session }) {
           </div>
         </div>
 
-        {page === 'dashboard' && <DashboardHome clinics={clinics} providers={providers} tests={tests} selectedReps={selectedReps} reps={reps} clinicReps={clinicReps} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} setPage={go} />}
+        {page === 'dashboard' && <DashboardHome clinics={clinics} providers={providers} tests={tests} selectedReps={selectedReps} setSelectedReps={setSelectedReps} reps={reps} clinicReps={clinicReps} onSelectClinic={(c) => { setSelectedClinic(c); go('accounts') }} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} setPage={go} />}
         {page === 'approve' && role === 'global_admin' && <ApproveAccounts clinics={clinics} reps={reps} onRefresh={loadData} />}
         {page === 'prospects' && !selectedClinic && <Prospects clinics={clinics} onRefresh={loadData} onSelect={setSelectedClinic} selectedReps={selectedReps} reps={reps} currentUser={session.user} />}
         {page === 'prospects' && selectedClinic && <ClinicDetail clinic={selectedClinic} providers={providers} tests={tests} onBack={() => setSelectedClinic(null)} onRefresh={loadData} onSelectProvider={(p) => { setSelectedProvider(p); go('providers') }} clinicReps={clinicReps} reps={reps} role={role} />}
