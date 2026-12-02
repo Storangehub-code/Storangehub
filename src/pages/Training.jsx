@@ -14,6 +14,11 @@ const DEFAULT_FOLDERS = [
 
 const BUCKET = 'training'
 
+function folderKey(name) {
+  return (name || 'misc').replace(/[^a-zA-Z0-9 _-]/g, '').replace(/\s+/g, ' ').trim() || 'misc'
+}
+
+
 export default function Training({ role }) {
   const [folders, setFolders] = useState(() => {
     try { return JSON.parse(localStorage.getItem('rdx_folders')) || DEFAULT_FOLDERS } catch { return DEFAULT_FOLDERS }
@@ -62,7 +67,7 @@ export default function Training({ role }) {
     setBusy(true)
     try {
       const folder = folders.find(f => f.id === upload.folder)
-      const folderName = (folder?.name || 'misc').replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'misc'
+      const folderName = folderKey(folder?.name)
       const safeName = upload.file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
       const path = `${folderName}/${Date.now()}_${safeName}`
       const { error } = await supabase.storage.from(BUCKET).upload(path, upload.file, { upsert: false })
@@ -94,7 +99,7 @@ export default function Training({ role }) {
     URL.revokeObjectURL(url)
   }
 
-  const folderDocs = openFolder ? docs.filter(d => d.folder === openFolder.name) : []
+  const folderDocs = openFolder ? docs.filter(d => d.folder === folderKey(openFolder.name)) : []
 
   if (openFolder) {
     return (
@@ -157,7 +162,7 @@ export default function Training({ role }) {
             <span style={{ fontSize: 28 }}>📁</span>
             <div>
               <div style={{ fontWeight: 600 }}>{f.name}</div>
-              <div style={{ fontSize: 12, color: '#6b7280' }}>{docs.filter(d => d.folder === f.name).length} docs</div>
+              <div style={{ fontSize: 12, color: '#6b7280' }}>{docs.filter(d => d.folder === folderKey(f.name)).length} docs</div>
             </div>
           </div>
         ))}
