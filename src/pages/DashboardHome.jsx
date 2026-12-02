@@ -67,7 +67,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
 
   // Top providers
   const providerCounts = {}
-  filteredTests.forEach(t => { if (t.provider_id) providerCounts[t.provider_id] = (providerCounts[t.provider_id] || 0) + 1 })
+  dateFilteredTests.forEach(t => { if (t.provider_id) providerCounts[t.provider_id] = (providerCounts[t.provider_id] || 0) + 1 })
   const topProviders = Object.entries(providerCounts).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, count]) => {
     const p = providers.find(pr => pr.id === id)
     return { ...p, count }
@@ -75,7 +75,7 @@ export default function DashboardHome({ clinics = [], providers = [], tests = []
 
   // Top accounts
   const accountCounts = {}
-  filteredTests.forEach(t => { if (t.clinic_id) accountCounts[t.clinic_id] = (accountCounts[t.clinic_id] || 0) + 1 })
+  dateFilteredTests.forEach(t => { if (t.clinic_id) accountCounts[t.clinic_id] = (accountCounts[t.clinic_id] || 0) + 1 })
   const topAccounts = Object.entries(accountCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, count]) => {
     const c = clinics.find(cl => cl.id === id)
     return { ...c, count }
