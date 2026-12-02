@@ -11,21 +11,59 @@ const DEFAULT_FOLDERS = [
   { id: 'synovi', name: 'ResponseDx SynoviFact' },
 ]
 
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('rdx_training', 1)
+    req.onupgradeneeded = () => req.result.createObjectStore('docs', { keyPath: 'id' })
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+async function dbGetAll() {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('docs', 'readonly')
+    const req = tx.objectStore('docs').getAll()
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error)
+  })
+}
+
+async function dbPut(doc) {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('docs', 'readwrite')
+    tx.objectStore('docs').put(doc)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
+async function dbDelete(id) {
+  const db = await openDB()
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('docs', 'readwrite')
+    tx.objectStore('docs').delete(id)
+    tx.oncomplete = () => resolve()
+    tx.onerror = () => reject(tx.error)
+  })
+}
+
 export default function Training({ role }) {
   const [folders, setFolders] = useState(() => {
     try { return JSON.parse(localStorage.getItem('rdx_folders')) || DEFAULT_FOLDERS } catch { return DEFAULT_FOLDERS }
   })
-  const [docs, setDocs] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('rdx_docs')) || [] } catch { return [] }
-  })
+  const [docs, setDocs] = useState([])
   const [openFolder, setOpenFolder] = useState(null)
   const [showNewFolder, setShowNewFolder] = useState(false)
   const [newFolderName, setNewFolderName] = useState('')
   const [showUpload, setShowUpload] = useState(false)
   const [upload, setUpload] = useState({ name: '', folder: '', file: null })
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => { localStorage.setItem('rdx_folders', JSON.stringify(folders)) }, [folders])
-  useEffect(() => { localStorage.setItem('rdx_docs', JSON.stringify(docs)) }, [docs])
+  useEffect(() => { dbGetAll().then(setDocs).catch(() => {}) }, [])
 
   const canManage = role === 'manager' || role === 'global_admin'
 
@@ -36,22 +74,37 @@ export default function Training({ role }) {
     setShowNewFolder(false)
   }
 
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!upload.name || !upload.folder || !upload.file) return alert('Name, folder, and file required')
-    const reader = new FileReader()
-    reader.onload = () => {
-      setDocs([...docs, { id: Date.now().toString(), name: upload.name, folder: upload.folder, data: reader.result, type: upload.file.type, filename: upload.file.name }])
+    if (upload.file.size > 25 * 1024 * 1024) return alert('File is too large (max 25MB)')
+    setBusy(true)
+    try {
+      const data = await upload.file.arrayBuffer()
+      const doc = { id: Date.now().toString(), name: upload.name, folder: upload.folder, data, type: upload.file.type, filename: upload.file.name }
+      await dbPut(doc)
+      setDocs(await dbGetAll())
       setUpload({ name: '', folder: '', file: null })
       setShowUpload(false)
+    } catch (err) {
+      alert('Upload failed: ' + err.message)
+      setShowUpload(false)
     }
-    reader.readAsDataURL(upload.file)
+    setBusy(false)
+  }
+
+  const removeDoc = async (id) => {
+    await dbDelete(id)
+    setDocs(await dbGetAll())
   }
 
   const download = (doc) => {
+    const blob = new Blob([doc.data], { type: doc.type || 'application/octet-stream' })
+    const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
-    a.href = doc.data
+    a.href = url
     a.download = doc.filename || doc.name
     a.click()
+    URL.revokeObjectURL(url)
   }
 
   const folderDocs = openFolder ? docs.filter(d => d.folder === openFolder.id) : []
@@ -73,21 +126,21 @@ export default function Training({ role }) {
               <div style={{ color: '#14b8a6', fontWeight: 500 }}>{d.name}</div>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="btn secondary btn-sm" onClick={() => download(d)}>Download</button>
-                {canManage && <button className="btn secondary btn-sm" style={{ color: '#ef4444' }} onClick={() => setDocs(docs.filter(x => x.id !== d.id))}>Delete</button>}
+                {canManage && <button className="btn secondary btn-sm" style={{ color: '#ef4444' }} onClick={() => removeDoc(d.id)}>Delete</button>}
               </div>
             </div>
           ))}
         </div>
 
         {showUpload && (
-          <div className="modal-overlay" onClick={() => setShowUpload(false)}>
+          <div className="modal-overlay" onClick={() => !busy && setShowUpload(false)}>
             <div className="modal" onClick={e => e.stopPropagation()}>
               <h3>Upload Document</h3>
               <input placeholder="Document name" value={upload.name} onChange={e => setUpload({ ...upload, name: e.target.value })} style={{ width: '100%', marginBottom: 8 }} />
               <input type="file" onChange={e => setUpload({ ...upload, file: e.target.files[0] })} style={{ marginBottom: 12 }} />
               <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                <button className="btn secondary" onClick={() => setShowUpload(false)}>Cancel</button>
-                <button className="btn" onClick={handleUpload}>Upload</button>
+                <button className="btn secondary" onClick={() => setShowUpload(false)} disabled={busy}>Cancel</button>
+                <button className="btn" onClick={handleUpload} disabled={busy}>{busy ? 'Uploading…' : 'Upload'}</button>
               </div>
             </div>
           </div>
@@ -137,7 +190,7 @@ export default function Training({ role }) {
       )}
 
       {showUpload && (
-        <div className="modal-overlay" onClick={() => setShowUpload(false)}>
+        <div className="modal-overlay" onClick={() => !busy && setShowUpload(false)}>
           <div className="modal" onClick={e => e.stopPropagation()}>
             <h3>Upload Document</h3>
             <input placeholder="Document name" value={upload.name} onChange={e => setUpload({ ...upload, name: e.target.value })} style={{ width: '100%', marginBottom: 8 }} />
@@ -147,8 +200,8 @@ export default function Training({ role }) {
             </select>
             <input type="file" onChange={e => setUpload({ ...upload, file: e.target.files[0] })} style={{ marginBottom: 12 }} />
             <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button className="btn secondary" onClick={() => setShowUpload(false)}>Cancel</button>
-              <button className="btn" onClick={handleUpload}>Upload</button>
+              <button className="btn secondary" onClick={() => setShowUpload(false)} disabled={busy}>Cancel</button>
+              <button className="btn" onClick={handleUpload} disabled={busy}>{busy ? 'Uploading…' : 'Upload'}</button>
             </div>
           </div>
         </div>
