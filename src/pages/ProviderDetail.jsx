@@ -25,7 +25,7 @@ function formatDate(d) {
   return `${m}-${day}-${y}`
 }
 
-export default function ProviderDetail({ provider, tests = [], clinics = [], onBack, onSelectClinic }, reps = [] }) {
+export default function ProviderDetail({ provider, tests = [], clinics = [], onBack, onSelectClinic, reps = [] }) {
   const [tab, setTab] = useState('info')
   const [saving, setSaving] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
