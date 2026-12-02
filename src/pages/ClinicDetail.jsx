@@ -325,6 +325,10 @@ export default function ClinicDetail({ clinic: clinicProp, providers = [], tests
             </div>
           </div>
 
+          <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #1f2937' }}>
+            <strong style={{ color: '#f97316' }}>Rep:</strong> <span style={{ color: '#f97316' }}>{reps.find(r => r.id === clinic.rep_id)?.full_name || 'Unassigned'}</span>
+          </div>
+
           {role === 'global_admin' && (
             <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #1f2937' }}>
               <strong>Shared Access</strong>
