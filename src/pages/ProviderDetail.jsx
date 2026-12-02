@@ -25,7 +25,7 @@ function formatDate(d) {
   return `${m}-${day}-${y}`
 }
 
-export default function ProviderDetail({ provider, tests = [], clinics = [], onBack, onSelectClinic }) {
+export default function ProviderDetail({ provider, tests = [], clinics = [], onBack, onSelectClinic }, reps = [] }) {
   const [tab, setTab] = useState('info')
   const [saving, setSaving] = useState(false)
   const [showEdit, setShowEdit] = useState(false)
@@ -194,6 +194,9 @@ export default function ProviderDetail({ provider, tests = [], clinics = [], onB
               >{clinic?.name || '—'}</span></p>
               <p><strong>Total Tests:</strong> {providerTests.length}</p>
             </div>
+          </div>
+          <div style={{ marginTop: 16 }}>
+            <strong style={{ color: '#f97316' }}>Rep:</strong> <span style={{ color: '#f97316' }}>{reps.find(r => r.id === clinic?.rep_id)?.full_name || 'Unassigned'}</span>
           </div>
           <div style={{ marginTop: 16, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             {Object.entries(testCounts).map(([type, count]) => (
